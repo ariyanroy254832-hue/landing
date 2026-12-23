@@ -51,7 +51,7 @@
         <div class="col">
           <div><span class="label">Phone :</span>&nbsp; <span id="landing-phone">+1&nbsp; 872 814 3154</span></div>
           <div><span class="label">City :</span>&nbsp; <span id="landing-city">Chicago, IL</span></div>
-          <div><span class="label">Location :</span>&nbsp; Lansing, blue island, midway Cicero maywood downtown Chicago</div>
+          <div><span class="label">Location :</span>&nbsp; <span id="landing-location">Lansing, blue island, midway Cicero maywood downtown Chicago</span></div>
         </div>
         <div class="col"><div><span class="label">Age :</span>&nbsp; <span id="landing-age">28</span></div></div>
       </div>
@@ -108,6 +108,7 @@ Shower sex is definitely available</div>
           document.getElementById('landing-body').textContent = data.body;
           document.getElementById('landing-phone').textContent = data.phone || 'Not provided';
           document.getElementById('landing-city').textContent = data.city || 'Not provided';
+          document.getElementById('landing-location').textContent = data.location || 'Not provided';
           document.getElementById('landing-age').textContent = data.age || '—';
           const gallery = document.getElementById('landing-images');
           gallery.replaceChildren(...(data.images || []).map((src) => {
@@ -136,6 +137,7 @@ Shower sex is definitely available</div>
       document.getElementById('landing-body').textContent = data.body;
       document.getElementById('landing-phone').textContent = data.phone || 'Not provided';
       document.getElementById('landing-city').textContent = data.city || 'Not provided';
+      document.getElementById('landing-location').textContent = data.location || 'Not provided';
       document.getElementById('landing-age').textContent = data.age || '—';
       const gallery = document.getElementById('landing-images');
       gallery.replaceChildren(...(data.images || []).map((src) => {
