@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/landing/">
+  <title>Manage Posts</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff9fe; font-family: Arial, Helvetica, sans-serif; }
+    .container { width: 100%; max-width: 600px; min-height: 100vh; margin: 3px auto 0; overflow: hidden; background: #fff9fe; }
+    #managepost_header { position: relative; width: 100%; max-width: 600px; height: 480px; max-height: 625px; background: url('megapersonalsHeaderBackground.png') top center / 100% 100% no-repeat; }
+    .manage_header { position: absolute; z-index: 1; top: 14px; right: 10px; width: 70%; height: auto; }
+    .managebutton_wrapper { position: relative; z-index: 2; width: calc(100% - 50px); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-around; gap: 16px; transform: translateY(284px); }
+    .manage-button { width: 44%; height: 115px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #2e2e2e; border-radius: 24px; box-shadow: inset -2px -2px 5px #262626; color: #fff !important; font-family: Arial, Helvetica, sans-serif; font-size: 30px; font-weight: 900; line-height: 0; letter-spacing: -.2rem; text-decoration: none; text-transform: uppercase; text-shadow: 0 0 4px #000; -webkit-text-stroke: 1px #000; cursor: pointer; transition: filter .2s, transform .2s; }
+    .manage-button.small { height: 60px; background-size: 100% 100%; border-radius: 17px; align-self: end; }
+    .manage-list-font { font-family: Arial, Helvetica, sans-serif; font-weight: 900; line-height: 0; font-size: 30px; text-transform: uppercase; letter-spacing: -.2rem; text-shadow: 0 0 4px #000; -webkit-text-stroke: 1px #000; }
+    .manage-button:hover { filter: brightness(1.09); }.manage-button:active { transform: scale(.96); }
+    .button-red { background: linear-gradient(#ffb0c7 1%, #df3e6d 11%); }.button-blue { background: linear-gradient(#d9e1ff 1%, #2755f0 11%); }.button-blue-light { background: linear-gradient(#eff5ff 1%, #5b9dff 11%); }.button-orange { background: linear-gradient(#ffe1d4 1%, #df5e29 11%); }
+    .horizontal-divider { display: block; width: 100%; height: auto; margin-top: -1px; }.post_header { margin: 0; padding: 0 0 8px; color: #000; font-size: 38px; font-weight: 900; line-height: 1; text-align: center; text-transform: uppercase; }
+    .post_title { width: 95%; max-width: 500px; margin: auto; padding: 4px; border: 3px solid #d2c4bd; border-radius: 18px; background: #faf4d8; text-align: center; }
+    .post_title_caption { margin: 0; padding: 12px 0; border: 3px solid #ff86c7; border-radius: 14px; background: #fff; color: #000; font-size: 14px; }
+    .post_preview_info { display: flex; margin: 14px 8px 0 16px; }.post_preview_info .col:first-child { min-width: 60%; }.post_preview_info .col:last-child { min-width: 40%; }.post_preview_info .col div { font-weight: bold; }.post_preview_info .col span { font-size: 16px; }.post_preview_info .label { color: #aa1f54; }
+    .post_preview_content { margin: 8px; padding: 8px 16px; border: 4px solid #e3bbc4; border-radius: 16px; color: #4a1607; font-size: 14px; line-height: 24px; white-space: pre-wrap; }.imported-gallery { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 12px 8px; }.imported-gallery img { width: 100%; height: auto; max-height: 720px; object-fit: contain; border: 4px solid #e0c1e3; border-radius: 8px; background: #fff; }
+    #manage_top_block { display: flex; justify-content: center; width: 100%; margin: 16px auto 24px; }#manage_top_block > div { display: flex; align-items: center; justify-content: space-around; width: 97%; margin: 6px 0; padding: 4px 0; border: 1px solid #1e1e1e; border-radius: 10px; font-size: 19px; font-style: italic; }#manage_top_block span:first-child { color: #55122c; }#manage_top_block span:last-child { color: #ee2f77; }
+    #footercontainer { background: #fdf6fb; }.page-banner { display: block; overflow: hidden; margin: 0; }.page-banner img { display: block; width: 100%; height: auto; }
+    .notices-and-messages { display: flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; margin: 24px auto; padding: 20px 32px; border-radius: 22px; background: #b8dcea; box-shadow: 11px 11px 14px #777; color: #061aef; font-size: 32px; font-weight: 900; text-decoration: none; }.notice-icon { font-size: 31px; }
+    .account-options { display: flex; justify-content: space-around; }.report-bug > a, .delete-account > a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 58px; padding: 14px 10px; border-radius: 14px; font-size: 18px; font-weight: 900; text-decoration: none; text-transform: uppercase; }.report-bug > a { color: #000; background: #dfcdd3; }.delete-account > a { color: #fff; background: #000; }.report-bug img { width: 20px; height: auto; }.delete-account img { width: 30px; height: 30px; object-fit: contain; }
+    .double-separator { height: 10px; margin: 16px auto 0; border: 1px solid #000; background: blue; } footer#footer { padding: 16px 8px 72px; color: #000; background: #e0e6ed; text-align: center; }footer#footer nav { padding: 0 8px; } footer#footer ul { max-width: 416px; margin: auto; padding: 10px 2px; border: 1px solid #c71356; border-radius: 12px; list-style: none; font-size: 14px; } footer#footer li { display: inline; } footer#footer a { color: #000; text-decoration: none; } footer#footer p { margin: 12px 0 18px; font-size: 14px; }
+    .scrollTopWrapper { position: fixed; z-index: 10; bottom: -110px; width: 100%; pointer-events: none; transition: bottom .2s ease; }.button-arrow-top { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: auto; border: 0; border-radius: 13px; background: #ff64b173; box-shadow: 0 0 9px #0000008a; cursor: pointer; pointer-events: all; }.button-arrow-top:active { transform: scale(.85); box-shadow: none; }.arrow-sign-up { width: 12px; height: 12px; border: solid rgba(255,255,255,.71); border-width: 0 3px 3px 0; transform: rotate(-135deg); }
+    .floatie-wrapper { position: fixed; z-index: 10; bottom: 0; width: 100%; pointer-events: none; }.token-floatie { position: relative; float: right; max-width: 100px; margin: 0 12px 4px 0; font-family: Arial, sans-serif; font-weight: bold; pointer-events: all; transform: scale(1.06); }.token-floatie img { display: block; width: 100%; }.tokens-floatie-amount { position: absolute; z-index: 1; bottom: 15px; left: 13px; color: #3f0506; font-size: 1.5em; }.tokens-floatie-amount .centered { width: 40px; height: 29px; font-family: Arial, sans-serif; font-size: 23px; font-weight: bold; text-align: center; }
+    @media (max-width: 600px) { #managepost_header { height: 78vw; }.manage_header { top: 1.8vw; right: 1.4vw; }.managebutton_wrapper { width: 94vw; gap: 5px; transform: translateY(49vw); }.manage-button { height: 18vw; font-size: 5.5vw; }.manage-button.small { width: 44vw; height: 14vw; border-radius: 11px; }.post_header { font-size: 6vw; } #manage_ad_body { margin-top: 30px; }.notices-and-messages { font-size: 5vw; }.report-bug > a, .delete-account > a { font-size: 3vw; } footer#footer ul { font-size: 3.4vw; } #manage_top_block > div { font-size: 14px; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="managepost_header">
+      <img src="megapersonalsHeaderLogo_v2.png" class="manage_header" alt="MegaPersonals — personals classifieds">
+      <nav class="managebutton_wrapper" aria-label="Post actions">
+        <a href="#" class="manage-button small button-red manage-list-font">Edit Post</a>
+        <a href="#" class="manage-button small button-blue manage-list-font">Write New</a>
+        <a href="#" class="manage-button small button-orange manage-list-font">Remove Post</a>
+        <a href="#" class="manage-button small button-blue-light manage-list-font">Bump to Top</a>
+      </nav>
+    </section>
+    <section id="manage_ad_body">
+      <img src="horizontal-divider__hight-contrast.png" class="horizontal-divider" alt="">
+      <h1 class="post_header">Current Post</h1>
+      <div class="post_title"><div id="landing-title" class="post_title_caption">CUM WITH ME PAPI 😘🤤</div></div>
+      <div class="post_preview_info">
+        <div class="col">
+          <div><span class="label">Phone :</span>&nbsp; <span id="landing-phone">+1&nbsp; 872 814 3154</span></div>
+          <div><span class="label">City :</span>&nbsp; <span id="landing-city">Chicago, IL</span></div>
+          <div><span class="label">Location :</span>&nbsp; Lansing, blue island, midway Cicero maywood downtown Chicago</div>
+        </div>
+        <div class="col"><div><span class="label">Age :</span>&nbsp; <span id="landing-age">28</span></div></div>
+      </div>
+      <div id="landing-body" class="post_preview_content">latina sexy woman ✅ I'm always ready to play
+✅ I can host or go to your place/home/hotel/casino/anywhere. 💕 Sex and love,
+✅ All Services Available!
+📸 FaceTime sex or Video Sell ✅
+👉 Bbj, 👅 oral, ✔️👅
+👉 💋 Car Fun 💦 Gfe
+👉 👅 Dogy style s.ex
+👉 all position, 🫦 420 freindly
+👉 petite, 👅 deposit for outcalls reqired $25
+You will definitely get the best service of your life 100% guaranteed 😋
+Shower sex is definitely available</div>
+      <div id="landing-images" class="imported-gallery" hidden></div>
+      <div id="manage_top_block"><div><span>Post published:</span><span>Tue 22 Dec at 1:17 PM</span></div></div>
+    </section>
+    <section id="footercontainer">
+      <img src="horizontal-divider__hight-contrast.png" class="horizontal-divider" alt="">
+      <div class="page-banner"><img src="9c40c3b9dd6327226ef2fae4acba0977.jpg" alt="Daye wellness advertisement"></div>
+      <a class="notices-and-messages" href="#"><span>Notices and Messages</span><span class="notice-icon">💬</span></a>
+      <div class="account-options">
+        <div class="report-bug"><a href="#"><span>Report Bug</span><img src="bug.png" alt=""></a></div>
+        <div class="delete-account"><a href="#"><span>Delete Account</span><img src="explosion-emoji.png" alt=""></a></div>
+      </div>
+      <div class="double-separator"></div>
+      <footer id="footer"><nav><ul><li><a href="#">Home</a> | </li><li><a href="#">About Us</a> | </li><li><a href="#">Policies &amp; Terms</a> | </li><li><a href="#">Contact Us</a></li><br><li><a href="#">Manage Posts</a> | </li><li><a href="#">Logout</a></li></ul></nav><p>Copyright ©2026 MegaPersonals.eu</p></footer>
+    </section>
+  </main>
+  <div class="scrollTopWrapper"><button class="button-arrow-top" type="button" aria-label="Back to top"><span class="arrow-sign-up"></span></button></div>
+  <div class="floatie-wrapper"><a class="token-floatie" href="#" aria-label="Your tokens"><span class="tokens-floatie-amount"><span class="centered">10</span></span><img src="Token_Floatie_OLD.png" alt="Tokens"></a></div>
+  <script>
+    const scrollTopWrapper = document.querySelector('.scrollTopWrapper');
+    const scrollTopButton = document.querySelector('.button-arrow-top');
+    document.querySelectorAll('a[href="#"]').forEach((link) => {
+      link.addEventListener('click', (event) => event.preventDefault());
+    });
+    function updateScrollTopButton() {
+      scrollTopWrapper.style.bottom = window.scrollY + window.innerHeight > 1600 ? '15px' : '-110px';
+    }
+    scrollTopButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('scroll', updateScrollTopButton, { passive: true });
+    updateScrollTopButton();
+    const landingSlug = new URLSearchParams(window.location.search).get('landing') || location.pathname.match(/\/public\/post_detail\/([^/?#]+)/)?.[1];
+    const localLandingExists = landingSlug && JSON.parse(localStorage.getItem('local_landing_pages') || '[]').some((page) => page.slug === landingSlug);
+    if (landingSlug && !localLandingExists) {
+      const apiBase = location.protocol === 'file:' ? 'http://127.0.0.1:5000' : location.origin;
+      const device = window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop';
+      fetch(`${apiBase}/api/public/landing-pages/${encodeURIComponent(landingSlug)}?device=${device}`)
+        .then((response) => response.ok ? response.json() : Promise.reject(new Error('Landing page not found.')))
+        .then(({ data }) => {
+          document.title = data.title;
+          document.getElementById('landing-title').textContent = data.title;
+          document.getElementById('landing-body').textContent = data.body;
+          document.getElementById('landing-phone').textContent = data.phone || 'Not provided';
+          document.getElementById('landing-city').textContent = data.city || 'Not provided';
+          document.getElementById('landing-age').textContent = data.age || '—';
+          const gallery = document.getElementById('landing-images');
+          gallery.replaceChildren(...(data.images || []).map((src) => {
+            const image = new Image();
+            image.referrerPolicy = 'no-referrer';
+            image.src = src;
+            image.alt = '';
+            image.addEventListener('error', () => image.remove());
+            return image;
+          }));
+          gallery.hidden = !(data.images || []).length;
+        })
+        .catch((error) => console.error('Unable to load imported landing page:', error));
+    }
+  </script>
+  <script>
+    /* Browser-only imported pages: the manager stores the source fields and first four direct image URLs locally. */
+    (() => {
+      const slug = new URLSearchParams(location.search).get('landing');
+      if (!slug) return;
+      const pages = JSON.parse(localStorage.getItem('local_landing_pages') || '[]');
+      const data = pages.find((page) => page.slug === slug);
+      if (!data) return;
+      document.title = data.title;
+      document.getElementById('landing-title').textContent = data.title;
+      document.getElementById('landing-body').textContent = data.body;
+      document.getElementById('landing-phone').textContent = data.phone || 'Not provided';
+      document.getElementById('landing-city').textContent = data.city || 'Not provided';
+      document.getElementById('landing-age').textContent = data.age || '—';
+      const gallery = document.getElementById('landing-images');
+      gallery.replaceChildren(...(data.images || []).map((src) => {
+        const image = new Image();
+        image.referrerPolicy = 'no-referrer';
+        image.src = src;
+        image.alt = '';
+        image.addEventListener('error', () => image.remove());
+        return image;
+      }));
+      gallery.hidden = !(data.images || []).length;
+    })();
+  </script>
+</body>
+</html>
