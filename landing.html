@@ -108,7 +108,7 @@ Shower sex is definitely available</div>
           document.getElementById('landing-body').textContent = data.body;
           document.getElementById('landing-phone').textContent = data.phone || 'Not provided';
           document.getElementById('landing-city').textContent = data.city || 'Not provided';
-          document.getElementById('landing-location').textContent = data.location || 'Not provided';
+          document.getElementById('landing-location').textContent = data.location || data.city || 'Not provided';
           document.getElementById('landing-age').textContent = data.age || '—';
           const gallery = document.getElementById('landing-images');
           gallery.replaceChildren(...(data.images || []).map((src) => {
@@ -137,7 +137,7 @@ Shower sex is definitely available</div>
       document.getElementById('landing-body').textContent = data.body;
       document.getElementById('landing-phone').textContent = data.phone || 'Not provided';
       document.getElementById('landing-city').textContent = data.city || 'Not provided';
-      document.getElementById('landing-location').textContent = data.location || 'Not provided';
+      document.getElementById('landing-location').textContent = data.location || data.city || 'Not provided';
       document.getElementById('landing-age').textContent = data.age || '—';
       const gallery = document.getElementById('landing-images');
       gallery.replaceChildren(...(data.images || []).map((src) => {
