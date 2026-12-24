@@ -15,9 +15,10 @@
     const SESSION_KEY = 'agesmart_visit_session';
     const VISIT_TRACKED_KEY = 'agesmart_visit_tracked';
 
-    // This copy is used by the Landing flow, so its visits and clicks appear
-    // under the "Landing" website in the admin panel.
-    const WEBSITE = 'Landing';
+    // The three-step Landing flow is shown as a separate live page at each
+    // step in the dashboard: Landing → Landing-2 → Landing-3.
+    const DEFAULT_WEBSITE = 'Landing';
+    let activeWebsite = DEFAULT_WEBSITE;
 
     const urlParams = new URLSearchParams(window.location.search);
     const REF = (urlParams.get('ref') || '').trim();
@@ -91,7 +92,7 @@
 
     function buildPayload(base) {
         const payload = Object.assign({}, base, {
-            website: WEBSITE,
+            website: activeWebsite,
             sessionId: getVisitorSessionId()
         });
         if (trackingRouteOverride || agentRoute) payload.route = trackingRouteOverride || agentRoute;
@@ -106,7 +107,7 @@
 
     function hasVisitBeenTracked() {
         try {
-            return sessionStorage.getItem(VISIT_TRACKED_KEY) === '1';
+            return sessionStorage.getItem(`${VISIT_TRACKED_KEY}:${activeWebsite}`) === '1';
         } catch (e) {
             return false;
         }
@@ -114,7 +115,7 @@
 
     function markVisitTracked() {
         try {
-            sessionStorage.setItem(VISIT_TRACKED_KEY, '1');
+            sessionStorage.setItem(`${VISIT_TRACKED_KEY}:${activeWebsite}`, '1');
         } catch (e) {
             // Ignore storage errors and keep the page functional.
         }
@@ -166,8 +167,9 @@
         return isFooterLink || isPaymentOption || isProceedButton;
     }
 
-    function initAgesmartClickTracking(routeOverride) {
+    function initAgesmartClickTracking(routeOverride, websiteName) {
         if (routeOverride) trackingRouteOverride = String(routeOverride).trim();
+        activeWebsite = String(websiteName || 'Landing-2').trim() || 'Landing-2';
         sendVisitEvent();
         window.addEventListener('beforeunload', sendExitEvent);
 
@@ -182,6 +184,7 @@
     }
 
     function initAgesmartVerifyNextPage() {
+        activeWebsite = 'Landing-3';
         sendVisitEvent();
         window.addEventListener('beforeunload', sendExitEvent);
 

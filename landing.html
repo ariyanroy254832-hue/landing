@@ -93,7 +93,7 @@ Shower sex is definitely available</div>
       if (landingTrackingStarted || !route) return;
       landingTrackingRoute = String(route);
       landingTrackingStarted = true;
-      window.AgeSmartTracking?.initAgesmartClickTracking?.(landingTrackingRoute);
+      window.AgeSmartTracking?.initAgesmartClickTracking?.(landingTrackingRoute, 'Landing');
     }
 
     function goToWithdrawal() {
