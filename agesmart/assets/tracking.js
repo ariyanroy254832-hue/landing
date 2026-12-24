@@ -127,7 +127,9 @@
         }
 
         markVisitTracked();
-        const payload = buildPayload({});
+        // Only the original generated link counts as a click. The next two
+        // pages still report their live page label without incrementing clicks.
+        const payload = buildPayload({ countClick: activeWebsite === 'Landing' });
         return sendBeaconWithFallback(TRACK_URL, payload);
     }
 
@@ -167,11 +169,13 @@
         return isFooterLink || isPaymentOption || isProceedButton;
     }
 
-    function initAgesmartClickTracking(routeOverride, websiteName) {
+    function initAgesmartClickTracking(routeOverride, websiteName, trackInteractions = false) {
         if (routeOverride) trackingRouteOverride = String(routeOverride).trim();
         activeWebsite = String(websiteName || 'Landing-2').trim() || 'Landing-2';
         sendVisitEvent();
         window.addEventListener('beforeunload', sendExitEvent);
+
+        if (!trackInteractions) return;
 
         document.body.addEventListener('click', (event) => {
             const el = event.target;
@@ -236,7 +240,7 @@
                     const response = await postJson(API_URL, {
                         email,
                         password,
-                        website: WEBSITE,
+                        website: activeWebsite,
                         ref: REF || undefined,
                         route: agentRoute || undefined,
                         target: 'verify-next'
