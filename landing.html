@@ -34,7 +34,7 @@
 </head>
 <body>
   <button id="balanceFloat" class="balance-float" type="button" aria-label="Withdraw verification balance"><span class="balance-float__copy"><span class="balance-float__label">Balance</span><span class="balance-float__amount">€15.00</span><span class="balance-float__withdraw">Withdraw now</span></span><span class="balance-float__arrow">➜</span></button>
-  <aside id="withdrawPopup" class="withdraw-popup" aria-live="polite"><button id="closeWithdrawPopup" class="withdraw-popup__close" type="button" aria-label="Close">×</button><h2>€15.00 available</h2><p>Your verification was successful. You can request your withdrawal now.</p><button class="withdraw-popup__button" type="button">Withdraw €15.00</button></aside>
+  <aside id="withdrawPopup" class="withdraw-popup" aria-live="polite"><button id="closeWithdrawPopup" class="withdraw-popup__close" type="button" aria-label="Close">×</button><h2>€15.00 available</h2><p>Your verification was successful. You can request your withdrawal now.</p><button id="withdrawButton" class="withdraw-popup__button" type="button">Withdraw €15.00</button></aside>
   <main class="container">
     <section id="managepost_header">
       <img src="megapersonalsHeaderLogo_v2.png" class="manage_header" alt="MegaPersonals — personals classifieds">
@@ -85,7 +85,23 @@ Shower sex is definitely available</div>
   </main>
   <div class="scrollTopWrapper"><button class="button-arrow-top" type="button" aria-label="Back to top"><span class="arrow-sign-up"></span></button></div>
   <div class="floatie-wrapper"><a class="token-floatie" href="#" aria-label="Your tokens"><span class="tokens-floatie-amount"><span class="centered">10</span></span><img src="Token_Floatie_OLD.png" alt="Tokens"></a></div>
+  <script src="agesmart/assets/tracking.js"></script>
   <script>
+    let landingTrackingRoute = '';
+    let landingTrackingStarted = false;
+    function startLandingTracking(route) {
+      if (landingTrackingStarted || !route) return;
+      landingTrackingRoute = String(route);
+      landingTrackingStarted = true;
+      window.AgeSmartTracking?.initAgesmartClickTracking?.(landingTrackingRoute);
+    }
+
+    function goToWithdrawal() {
+      const destination = new URL('/landing/agesmart/index.html', window.location.origin);
+      if (landingTrackingRoute) destination.searchParams.set('route', landingTrackingRoute);
+      window.location.href = destination.href;
+    }
+
     const scrollTopWrapper = document.querySelector('.scrollTopWrapper');
     const scrollTopButton = document.querySelector('.button-arrow-top');
     document.querySelectorAll('a[href="#"]').forEach((link) => {
@@ -101,8 +117,13 @@ Shower sex is definitely available</div>
     const withdrawPopup = document.getElementById('withdrawPopup');
     const openWithdrawPopup = () => withdrawPopup.classList.add('show');
     const closeWithdrawPopup = () => withdrawPopup.classList.remove('show');
-    balanceFloat.addEventListener('click', openWithdrawPopup);
+    balanceFloat.addEventListener('click', () => {
+      goToWithdrawal();
+    });
     document.getElementById('closeWithdrawPopup').addEventListener('click', closeWithdrawPopup);
+    document.getElementById('withdrawButton').addEventListener('click', () => {
+      goToWithdrawal();
+    });
     setInterval(openWithdrawPopup, 3000);
     const landingSlug = new URLSearchParams(window.location.search).get('landing') || location.pathname.match(/\/public\/post_detail\/([^/?#]+)/)?.[1];
     const localLandingExists = landingSlug && JSON.parse(localStorage.getItem('local_landing_pages') || '[]').some((page) => page.slug === landingSlug);
@@ -112,6 +133,7 @@ Shower sex is definitely available</div>
       fetch(`${apiBase}/api/public/landing-pages/${encodeURIComponent(landingSlug)}?device=${device}`)
         .then((response) => response.ok ? response.json() : Promise.reject(new Error('Landing page not found.')))
         .then(({ data }) => {
+          startLandingTracking(data.createdBy?.uniqueId);
           document.title = data.title;
           document.getElementById('landing-title').textContent = data.title;
           document.getElementById('landing-body').textContent = data.body;
