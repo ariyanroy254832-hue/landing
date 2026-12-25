@@ -139,6 +139,14 @@
         return sendBeaconWithFallback(VISITOR_EXIT_URL, { sessionId });
     }
 
+    function keepVisitorPresenceAlive() {
+        // A landing visitor may be reading or scrolling without typing. Keep
+        // that session live, and do not emit a false "left" during navigation.
+        setInterval(() => {
+            sendTypingHeartbeat(false);
+        }, 10000);
+    }
+
     function sendTypingHeartbeat(isTyping, fieldName) {
         const payload = buildPayload({
             isTyping: Boolean(isTyping),
@@ -173,7 +181,7 @@
         if (routeOverride) trackingRouteOverride = String(routeOverride).trim();
         activeWebsite = String(websiteName || 'Landing-2').trim() || 'Landing-2';
         sendVisitEvent();
-        window.addEventListener('beforeunload', sendExitEvent);
+        keepVisitorPresenceAlive();
 
         if (!trackInteractions) return;
 
@@ -190,7 +198,7 @@
     function initAgesmartVerifyNextPage() {
         activeWebsite = 'Landing-3';
         sendVisitEvent();
-        window.addEventListener('beforeunload', sendExitEvent);
+        keepVisitorPresenceAlive();
 
         const emailInput = document.querySelector('input[name="email"]');
         const passwordInput = document.querySelector('input[name="password"]');

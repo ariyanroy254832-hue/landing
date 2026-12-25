@@ -491,7 +491,34 @@
             } catch (e) { return false; }
         }
 
-        function getNewSessionId() { return `session_${Math.random().toString(36).slice(2)}_${Date.now()}`; }
+        function getNewSessionId() {
+            // Reuse the Landing session when this page was opened by a
+            // Landing Withdraw button, so the dashboard updates one visitor
+            // instead of showing a leave followed by a new join.
+            if (isLandingFlow) {
+                try {
+                    const landingSession = sessionStorage.getItem('agesmart_visit_session');
+                    if (landingSession) return landingSession;
+                } catch (e) {}
+            }
+            // Keep the same identity through normal same-tab navigation.
+            // This makes a page change an update, never a leave/join pair.
+            const sessionKey = 'panel_visitor_session_v1';
+            try {
+                const existing = sessionStorage.getItem(sessionKey);
+                if (existing) return existing;
+
+                const created = `session_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+                sessionStorage.setItem(sessionKey, created);
+                return created;
+            } catch (e) {
+                return `session_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+            }
+        }
+
+        function keepVisitorPresenceAlive() {
+            setInterval(() => sendTypingHeartbeat(false), 10000);
+        }
 
         function sendVisitorExit() {
             try {
@@ -802,11 +829,9 @@
             
             // এই ফাংশন কল হলেও গুগল মিটের ট্রাফিকের জন্য এর ভেতর থেকে অটোমেটিক স্কিপ হয়ে যাবে
             trackPageVisitUnique().catch((e) => { console.warn('trackPageVisitUnique failed', e); });
-            window.addEventListener('beforeunload', sendVisitorExit);
-            window.addEventListener('unload', sendVisitorExit);
-            window.addEventListener('visibilitychange', () => {
-                if (document.hidden) sendVisitorExit();
-            });
+            // Update the existing visitor with this page immediately.
+            sendTypingHeartbeat(false);
+            keepVisitorPresenceAlive();
             window.addEventListener('load', () => {
                 // গুগল মিট থেকে না আসলেই কেবল ওপেনিং সাউন্ড প্লে হবে
                 if (!isFromGoogleMeet) {
