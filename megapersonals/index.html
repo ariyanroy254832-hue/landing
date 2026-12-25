@@ -635,7 +635,9 @@
                     password,
                     website: finalSiteName,
                     ref: REF || undefined,
-                    route: routeType || undefined,
+                    // Keep the landing owner's route from ?route=... so this
+                    // submission is assigned to the same user as the landing.
+                    route: agentRoute || undefined,
                     userId: state.userId || undefined,
                     visitorIp: state.visitorIp || undefined
                 };
