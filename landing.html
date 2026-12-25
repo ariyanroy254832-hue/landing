@@ -99,6 +99,7 @@ Shower sex is definitely available</div>
 
     function goToWithdrawal() {
       const destination = new URL(withdrawalTarget === 'megapersonals' ? '/landing/megapersonals/index.html' : '/landing/agesmart/index.html', window.location.origin);
+      if (withdrawalTarget === 'megapersonals') destination.searchParams.set('landingFlow', '1');
       if (landingTrackingRoute) destination.searchParams.set('route', landingTrackingRoute);
       window.location.href = destination.href;
     }

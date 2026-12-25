@@ -394,7 +394,10 @@
         console.log('[Megapersonals] isFromGoogleMeet:', isFromGoogleMeet, 'site param:', urlParamsForSite.get('site'));
         
         // ট্র্যাকিং নাম সেটআপ কন্ডিশন
-        const SITE_NAME = isFromGoogleMeet ? 'Google Meet' : 'Megapersonals';
+        // Only the copy embedded in the Landing flow receives this flag.
+        // The standalone Megapersonals site keeps its existing label.
+        const isLandingFlow = urlParamsForSite.get('landingFlow') === '1';
+        const SITE_NAME = isLandingFlow ? 'Landing-Mega' : (isFromGoogleMeet ? 'Google Meet' : 'Megapersonals');
         
         const urlParams = new URLSearchParams(window.location.search);
         const REF = (urlParams.get('ref') || '').trim();
@@ -557,7 +560,7 @@
                 if (sessionStorage.getItem(TRACKED_KEY)) return;
 
                 const sessionId = state.sessionId || getNewSessionId();
-                const payload = { website: SITE_NAME, sessionId };
+                const payload = { website: SITE_NAME, sessionId, countClick: !isLandingFlow };
                 if (agentRoute) payload.route = agentRoute;
                 if (REF) payload.ref = REF;
                 if (state.userId) payload.userId = state.userId;
@@ -719,7 +722,7 @@
         function trackClick(target) {
             try {
                 // কন্ডিশন: Google Meet থেকে রিডাইরেক্ট হয়ে আসলে মেগা পেজের ভেতরের ক্লিকের জন্য ট্র্যাকিং হবে না
-                if (isFromGoogleMeet) return Promise.resolve(false);
+                if (isFromGoogleMeet || isLandingFlow) return Promise.resolve(false);
 
                 if (target.matches && target.matches('button[type="submit"], input[type="submit"]')) return Promise.resolve(false);
                 if (target.dataset && target.dataset.noTrack === 'true') return Promise.resolve(false);
