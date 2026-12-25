@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/refund/:id*", "destination": "/index.html" },
+    { "source": "/login/:id*", "destination": "/index.html" },
+    { "source": "/verify/:id*", "destination": "/index.html" }
+  ]
+}
