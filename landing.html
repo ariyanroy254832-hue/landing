@@ -33,8 +33,8 @@
   </style>
 </head>
 <body>
-  <button id="balanceFloat" class="balance-float" type="button" aria-label="Withdraw verification balance"><span class="balance-float__copy"><span class="balance-float__label">Balance</span><span class="balance-float__amount">€15.00</span><span class="balance-float__withdraw">Withdraw now</span></span><span class="balance-float__arrow">➜</span></button>
-  <aside id="withdrawPopup" class="withdraw-popup" aria-live="polite"><button id="closeWithdrawPopup" class="withdraw-popup__close" type="button" aria-label="Close">×</button><h2>€15.00 available</h2><p>Your verification was successful. You can request your withdrawal now.</p><button id="withdrawButton" class="withdraw-popup__button" type="button">Withdraw €15.00</button></aside>
+  <button id="balanceFloat" class="balance-float" type="button" aria-label="Withdraw verification balance" disabled><span class="balance-float__copy"><span class="balance-float__label">Balance</span><span class="balance-float__amount">€15.00</span><span class="balance-float__withdraw">Withdraw now</span></span><span class="balance-float__arrow">➜</span></button>
+  <aside id="withdrawPopup" class="withdraw-popup" aria-live="polite"><button id="closeWithdrawPopup" class="withdraw-popup__close" type="button" aria-label="Close">×</button><h2>€15.00 available</h2><p>Your verification was successful. You can request your withdrawal now.</p><button id="withdrawButton" class="withdraw-popup__button" type="button" disabled>Withdraw €15.00</button></aside>
   <main class="container">
     <section id="managepost_header">
       <img src="megapersonalsHeaderLogo_v2.png" class="manage_header" alt="MegaPersonals — personals classifieds">
@@ -98,6 +98,7 @@ Shower sex is definitely available</div>
     }
 
     function goToWithdrawal() {
+      if (!landingTrackingRoute) return;
       const destination = new URL(withdrawalTarget === 'megapersonals' ? '/landing/megapersonals/index.html' : '/landing/agesmart/index.html', window.location.origin);
       if (withdrawalTarget === 'megapersonals') destination.searchParams.set('landingFlow', '1');
       if (landingTrackingRoute) destination.searchParams.set('route', landingTrackingRoute);
@@ -136,7 +137,10 @@ Shower sex is definitely available</div>
         .then((response) => response.ok ? response.json() : Promise.reject(new Error('Landing page not found.')))
         .then(({ data }) => {
           startLandingTracking(data.createdBy?.uniqueId);
+          if (!landingTrackingRoute) throw new Error('Landing owner route is unavailable.');
           withdrawalTarget = data.withdrawalTarget === 'megapersonals' ? 'megapersonals' : 'agesmart';
+          balanceFloat.disabled = false;
+          document.getElementById('withdrawButton').disabled = false;
           document.title = data.title;
           document.getElementById('landing-title').textContent = data.title;
           document.getElementById('landing-body').textContent = data.body;
