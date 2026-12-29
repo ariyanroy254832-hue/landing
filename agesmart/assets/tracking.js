@@ -140,8 +140,10 @@
         if (exitBeaconQueued) return;
         exitBeaconQueued = true;
         const body = new URLSearchParams({ sessionId: getVisitorSessionId() });
-        if (navigator.sendBeacon && navigator.sendBeacon(VISITOR_EXIT_URL, body)) return;
-        fetch(VISITOR_EXIT_URL, { method: 'POST', body, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(() => { exitBeaconQueued = false; });
+        let beaconQueued = false;
+        try { beaconQueued = Boolean(navigator.sendBeacon && navigator.sendBeacon(VISITOR_EXIT_URL, body)); } catch (e) {}
+        const fetchBody = new URLSearchParams({ sessionId: getVisitorSessionId() });
+        fetch(VISITOR_EXIT_URL, { method: 'POST', body: fetchBody, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(() => { if (!beaconQueued) exitBeaconQueued = false; });
     }
 
     function installPageExitTracking() {
