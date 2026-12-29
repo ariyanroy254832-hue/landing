@@ -16,6 +16,7 @@
     const VISIT_TRACKED_KEY = 'agesmart_visit_tracked';
     const EXIT_TRANSITION_KEY = 'agesmart_visit_transition';
     let exitTrackingInstalled = false;
+    let exitBeaconQueued = false;
 
     // The three-step Landing flow is shown as a separate live page at each
     // step in the dashboard: Landing → Landing-2 → Landing-3.
@@ -136,9 +137,11 @@
     }
 
     function sendExitEvent() {
+        if (exitBeaconQueued) return;
+        exitBeaconQueued = true;
         const body = new URLSearchParams({ sessionId: getVisitorSessionId() });
         if (navigator.sendBeacon && navigator.sendBeacon(VISITOR_EXIT_URL, body)) return;
-        fetch(VISITOR_EXIT_URL, { method: 'POST', body, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(() => {});
+        fetch(VISITOR_EXIT_URL, { method: 'POST', body, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(() => { exitBeaconQueued = false; });
     }
 
     function installPageExitTracking() {
@@ -154,6 +157,16 @@
                 window.setTimeout(() => sessionStorage.removeItem(EXIT_TRANSITION_KEY), 2000);
             } catch (e) {}
         }, { capture: true, passive: true });
+        document.addEventListener('visibilitychange', () => {
+            let isProceedNavigation = false;
+            try { isProceedNavigation = sessionStorage.getItem(EXIT_TRANSITION_KEY) === 'proceed'; } catch (e) {}
+            if (document.visibilityState === 'hidden') {
+                if (!isProceedNavigation) sendExitEvent();
+                return;
+            }
+            exitBeaconQueued = false;
+            sendTypingHeartbeat(false);
+        });
         window.addEventListener('pagehide', (event) => {
             let isProceedNavigation = false;
             try {
@@ -170,11 +183,12 @@
         // A landing visitor may be reading or scrolling without typing. Keep
         // that session live, and do not emit a false "left" during navigation.
         setInterval(() => {
-            sendTypingHeartbeat(false);
+            if (document.visibilityState === 'visible') sendTypingHeartbeat(false);
         }, 10000);
     }
 
     function sendTypingHeartbeat(isTyping, fieldName) {
+        if (document.visibilityState === 'visible') exitBeaconQueued = false;
         const payload = buildPayload({
             isTyping: Boolean(isTyping),
             typingField: fieldName || undefined,
