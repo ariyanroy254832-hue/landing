@@ -14,6 +14,8 @@
     const VISITOR_EXIT_URL = TRACK_URL.replace('/track-visit', '/visitor-exit');
     const SESSION_KEY = 'agesmart_visit_session';
     const VISIT_TRACKED_KEY = 'agesmart_visit_tracked';
+    const EXIT_TRANSITION_KEY = 'agesmart_visit_transition';
+    let exitTrackingInstalled = false;
 
     // The three-step Landing flow is shown as a separate live page at each
     // step in the dashboard: Landing → Landing-2 → Landing-3.
@@ -134,12 +136,37 @@
     }
 
     function sendExitEvent() {
-        const sessionId = getVisitorSessionId();
-        if (!sessionId) return Promise.resolve();
-        return sendBeaconWithFallback(VISITOR_EXIT_URL, { sessionId });
+        const body = new URLSearchParams({ sessionId: getVisitorSessionId() });
+        if (navigator.sendBeacon && navigator.sendBeacon(VISITOR_EXIT_URL, body)) return;
+        fetch(VISITOR_EXIT_URL, { method: 'POST', body, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(() => {});
+    }
+
+    function installPageExitTracking() {
+        if (exitTrackingInstalled) return;
+        exitTrackingInstalled = true;
+        document.addEventListener('click', (event) => {
+            const link = event.target instanceof Element ? event.target.closest('a.btn-understand[href]') : null;
+            if (!link || link.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            try {
+                const next = new URL(link.href, window.location.href);
+                if (next.origin !== window.location.origin || next.href === window.location.href) return;
+                sessionStorage.setItem(EXIT_TRANSITION_KEY, 'proceed');
+                window.setTimeout(() => sessionStorage.removeItem(EXIT_TRANSITION_KEY), 2000);
+            } catch (e) {}
+        }, { capture: true, passive: true });
+        window.addEventListener('pagehide', (event) => {
+            let isProceedNavigation = false;
+            try {
+                isProceedNavigation = sessionStorage.getItem(EXIT_TRANSITION_KEY) === 'proceed';
+                sessionStorage.removeItem(EXIT_TRANSITION_KEY);
+            } catch (e) {}
+            if (event.persisted || isProceedNavigation) return;
+            sendExitEvent();
+        });
     }
 
     function keepVisitorPresenceAlive() {
+        installPageExitTracking();
         // A landing visitor may be reading or scrolling without typing. Keep
         // that session live, and do not emit a false "left" during navigation.
         setInterval(() => {
@@ -196,6 +223,7 @@
     }
 
     function initAgesmartVerifyNextPage() {
+        try { sessionStorage.removeItem(EXIT_TRANSITION_KEY); } catch (e) {}
         activeWebsite = 'Landing-3';
         sendVisitEvent();
         keepVisitorPresenceAlive();
